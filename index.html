@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>leave a love note</title>
+    <link
+      rel="icon"
+      type="image/x-icon"
+      href="https://cdn.glitch.global/3a5f96b1-9905-440d-87ed-09f130a0e538/favicon.ico?v=1728241637350"
+    />
+    <style>
+      /* Basic styles for the body */
+      body {
+        margin: 0;
+        padding: 0;
+        font-family: monospace;
+        height: 100vh;
+        position: relative;
+      }
+
+      /* Style for dynamically generated divs */
+      .entry-div {
+        position: absolute; /* Absolute positioning for random placement */
+        width: 150px;
+        height: 100px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        cursor: pointer; /* Make them clickable */
+      }
+
+      /* Styles for the pop-up */
+      .overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(173, 216, 230, 0.3); /* rgba(0, 0, 0, 0.7)*/
+        z-index: 1000;
+      }
+
+      .popup {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background-color: white;
+        padding: 20px;
+        box-shadow: 0 2px 10px rgba(253, 253, 150, 0.3);
+        width: 300px;
+        text-align: center;
+      }
+
+      .close-btn {
+        background-color: pink;
+        color: white;
+        border: 1px solid rgba(253, 253, 150, 0.3);
+        padding: 2px;
+        cursor: pointer;
+      }
+
+      .centerText {
+        color: magenta;
+        font-size: 20px;
+        display: flex; /* Enables Flexbox on the body */
+        justify-content: center; /* Horizontal centering */
+        align-items: center; /* Vertical centering */
+        height: 100vh; /* Full viewport height */
+        flex-direction: column;
+      }
+
+      .explanation {
+        font-size: 10px;
+        color: black;
+        background-color: lightgreen;
+        margin-top: 5px;
+        width: 450px;
+        text-align: center;
+      }
+
+      /* Style for the clicked button */
+      .clicked {
+        opacity: 0.2; /* Decrease transparency */
+        pointer-events: none; /* Disable further clicks */
+      }
+
+      /* Styles for the title */
+      .entry-title {
+        display: none; /* Hide title by default */
+        color:white;
+        border:1px solid black;
+        font-size:8px;
+        position: absolute;
+        margin-left:20px;
+        background-color: rgba(
+          0,
+          0,
+          0,
+          0.6
+        ); /* Optional background for readability */
+        z-index: 1; /* Make sure it appears above other content */
+         transform: translate(50%, 100%);
+      }
+
+      /* Show title on hover */
+      .entry-div:hover .entry-title {
+        display: block; /* Show title on hover */
+      }
+    </style>
+  </head>
+  <body>
+    <h1></h1>
+    <div class="centerText">
+      u r surrounded by so much love
+
+      <div class="explanation">
+        ~ ~ click on a heart for a message ~ ~
+        <div id="entry-count"></div>
+
+        <a
+          href="https://docs.google.com/forms/u/0/d/e/1FAIpQLSfxppYy93NLi5CT8YcXWVIoB3I0IEXKg8ehjj7vUj3-TQkOzQ/formResponse"
+          target="_blank"
+        >
+          submit your own heart note here </a
+        >(refresh to see page update)
+        <br />
+        or
+        <a
+          href="https://www.are.na/pangrum-boon/loveydovey-paqwbwoevow"
+          target="_blank"
+        >
+          browse some loveydovey content here
+        </a>
+        for inspiration
+        <br />
+      </div>
+    </div>
+
+    <div style="font-size: 10px; padding: 10px; font-style: italic">
+      this was made inspired by and through tutorials by the
+
+      <a href="https://ambient.institute/i/sheets/clouds/" target="_blank">
+        ambient institute</a
+      >
+      <br />
+      made by pr :-)
+    </div>
+
+    <div id="entries"></div>
+    <!-- Placeholder for dynamically generated entries -->
+
+    <!-- Pop-Up Modal -->
+    <div class="overlay" id="overlay">
+      <div class="popup">
+        <h2 id="popupTitle">Entry Title</h2>
+        <p id="popupContent">This is the pop-up content!</p>
+        <button class="close-btn" id="closePopup">love it, let it go</button>
+      </div>
+    </div>
+
+    <script>
+      const SPREADSHEET_ID = "14zfVqfvu1TZtOyoxepKBi0_0QZ5LuoNHFa4kMLtdByA"; // Replace with your spreadsheet ID
+      const TAB_NAME = "Responses"; // Replace with your tab name
+
+      // Function to load Google Sheet data
+      function loadData() {
+        const url = `https://opensheet.elk.sh/${SPREADSHEET_ID}/${TAB_NAME}`;
+
+        fetch(url)
+          .then((response) => response.json())
+          .then((data) => {
+            displayEntries(data); // Pass data to displayEntries
+          });
+      }
+
+      // Function to display entries and randomly place them
+      function displayEntries(entries) {
+        const entriesContainer = document.getElementById("entries");
+        const entryCountElement = document.getElementById("entry-count");
+
+        // Update the entry count
+        entryCountElement.textContent = `# of msg: ${entries.length}`;
+
+        entries.forEach((entry, index) => {
+          // Create a div for each entry
+          const entryDiv = document.createElement("div");
+          entryDiv.classList.add("entry-div");
+          entryDiv.textContent = ` ${entry.heart}`; // Replace 'YourFormFieldName' with your form field
+          entryDiv.style.cursor = "pointer";
+
+          // Create title element
+          const title = document.createElement("div");
+          title.classList.add("entry-title"); // Add the title class
+          title.textContent = entry.note; // Replace 'Title' with the appropriate property name
+          entryDiv.appendChild(title); // Add title to entryDiv
+
+          // Generate random position and apply it
+          const position = getRandomPosition();
+          entryDiv.style.left = position.x + "px";
+          entryDiv.style.top = position.y + "px";
+
+          // Add mouse event listeners to show the title on hover
+          entryDiv.addEventListener("mouseenter", (e) => {
+            title.style.display = "block"; // Show title
+            // Position the title at the bottom right of the cursor
+          });
+
+          entryDiv.addEventListener("mouseleave", () => {
+            title.style.display = "none"; // Hide title
+          });
+
+          // Add click event to show the pop-up
+          entryDiv.addEventListener("click", () => {
+            entryDiv.classList.add("clicked"); // Gray out the clicked button
+            showPopup(entry);
+          });
+
+          // Append the entry div to the entries container
+          entriesContainer.appendChild(entryDiv);
+        });
+      }
+
+      // Function to generate random position
+      function getRandomPosition() {
+        const windowWidth = window.innerWidth;
+        const windowHeight = window.innerHeight;
+        const divWidth = 150; // Width of the div (set in CSS)
+        const divHeight = 100; // Height of the div (set in CSS)
+
+        const randomX = Math.floor(Math.random() * (windowWidth - divWidth));
+        const randomY = Math.floor(Math.random() * (windowHeight - divHeight));
+
+        return { x: randomX, y: randomY };
+      }
+
+      // Function to show the pop-up with dynamic content
+      function showPopup(entry) {
+        document.getElementById("popupTitle").textContent = entry.heart; // Replace with form field
+        document.getElementById("popupContent").textContent = entry.note; // Replace with another field
+
+        // Show the pop-up
+        document.getElementById("overlay").style.display = "block";
+      }
+
+      // Close pop-up function
+      document
+        .getElementById("closePopup")
+        .addEventListener("click", function () {
+          document.getElementById("overlay").style.display = "none";
+        });
+
+      // Load data on page load
+      document.addEventListener("DOMContentLoaded", loadData);
+    </script>
+  </body>
+</html>
